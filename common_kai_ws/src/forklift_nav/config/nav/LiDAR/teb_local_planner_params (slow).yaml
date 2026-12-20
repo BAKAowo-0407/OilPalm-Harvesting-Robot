@@ -1,0 +1,92 @@
+TebLocalPlannerROS:
+#  odom_topic: odom # [基礎設定] 里程計(Odometry)的話題名稱，TEB會用它來獲取機器人當前的速度
+#  odom_topic: /odometry/filtered
+ odom_topic: /lio_sam/mapping/odometry # odom # [基礎設定] 里程計(Odometry)的話題名稱，TEB會用它來獲取機器人當前的速度
+ 
+ map_frame: map # [基礎設定] 全局地圖的座標系名稱
+ publish_feedback: True # [軌跡] 是否發布詳細的規劃反饋信息 (用於調試，可以在Rviz中可視化TEB的內部狀態)
+
+ # ================= Trajectory =================
+
+ teb_autosize: True # [軌跡] 是否允許TEB自動調整彈性帶中的路徑點數量 (強烈建議為True)
+ dt_ref:  0.5 #0.25 # [軌跡] 彈性帶上相鄰姿態點之間的參考時間間隔 (秒)，決定了軌跡的解析度
+ dt_hysteresis: 0.1 # [軌跡] dt_ref的時間遲滯範圍，防止頻繁增刪路徑點,要比dt_ref小
+ allow_init_with_backwards_motion: True #False #True # [軌跡] 是否允許生成的局部路徑初始就包含後退動作
+ global_plan_overwrite_orientation: False  #False # [軌跡] 是否允許局部規劃器忽略全局路徑的方向，自己決定最佳方向
+ max_global_plan_lookahead_dist: 10 #3 #20 photo 19:54 #10.0 #NEED TO CHANGE # 3.0 # [軌跡] 局部規劃器沿著全局路徑向前看的最大距離 (米)
+ feasibility_check_no_poses: 4 #5 # [軌跡] 檢查運動可行性時，在軌跡上抽樣的點數
+ 
+ # ================= Robot =================
+
+ cmd_angle_instead_rotvel: False # [機器人] 在/cmd_vel中是發布轉向角度(True)還是角速度(False)，取決於你的底盤驅動
+ min_vel_x: 0.0 # [機器人] 機器人前進的最小線速度 (m/s)，如果為0.0，則允許平滑煞停
+ max_vel_x: 0.8 #1.94 #1.6 #1.2 #0.6 #1.2 #1.94 #1.5 #1.94 #0.3  # [機器人] 機器人前進的最大線速度 (m/s)
+ max_vel_y:  0.0 # [機器人] 機器人橫向的最大線速度 (m/s)，對於非全向輪應為0
+ max_vel_x_backwards: 0.25 # [機器人] 機器人後退的最大線速度 (m/s) 
+ max_vel_theta: 0.5  # [機器人] 機器人的最大角速度 (rad/s)
+ acc_lim_x: 0.1 #1.5  #0.2 # [機器人] 機器人的最大線性加速度 (m/s^2)
+ acc_lim_y: 0.0 #0.2 # [機器人] 機器人的最大橫向加速度 (m/s^2)
+ acc_lim_theta: 0.2 #0.3 # [機器人] 機器人的最大角加速度 (rad/s^2)
+
+
+ min_turning_radius: 0.0 # [機器人] 最小轉彎半徑 (米)，對阿克曼/差速等非完整約束車輛極為重要
+ wheelbase: 0.35 # [機器人] 軸距 (米)，即前後輪軸心之間的距離，阿克曼模型需要
+ footprint_model:  #types: "point", "circular", "two_circles", "line", "polygon" # [機器人-輪廓] 輪廓模型，用於碰撞檢測
+    type: "polygon"
+    #radius: 0.20 # for type "circular"
+    
+    # 頂點順序可以是順時針或逆時針，只要是連續的即可
+    #vertices: [[1.75,-0.575],[1.75,0.575],[-0.25,0.575],[-0.25,0.3],[-0.75,0.3],[-0.75,-0.3],[-0.25,-0.3],[-0.25,-0.575]]
+    # vertices: [[0.275, -0.30], [0.275, 0.30], [-0.275, 0.30], [-0.275, -0.30]] # 格式: [[右前], [左前], [左後], [右後]]
+    vertices: [[0.29, -0.31], [0.29, 0.31], [-0.29, 0.31], [-0.29, -0.31]] # 增加一點安全邊際
+    
+# ================= GoalTolerance =================
+
+ xy_goal_tolerance:  0.12 #0.25 #Default 0.15 # [目標容忍度] 到達目標點，允許的位置誤差 (米)
+ yaw_goal_tolerance: 0.25 #0.25 #0.75 #1  #0.15 #Default 0.2  # [目標容忍度] 到達目標點時，允許的角度誤差 (弧度)
+ free_goal_vel: False #True # [目標容忍度] 到達目標時速度是否必須為零 (False表示必須停止)
+
+# ================= Obstacles =================
+
+ min_obstacle_dist: 0.2 #0.15 # [障礙物] 規劃時，軌跡與障礙物之間試圖保持的最小安全距離 (米)
+ include_costmap_obstacles: True # [障礙物] 是否將局部代價地圖(costmap)中的障礙物納入考量 (必須為True才能避障！)
+ costmap_obstacles_behind_robot_dist: 0.5 # [障礙物] 考慮機器人後方多遠距離內的障礙物 (米)，對倒車有用
+ obstacle_poses_affected: 3 #5 #6 # [障礙物] 一個障礙物會影響軌跡上多少個連續的姿態點
+ costmap_converter_plugin: "" # [障礙物] Costmap轉換器插件，留空表示不使用 (高級功能)
+ costmap_converter_spin_thread: True # [障礙物] 是否為Costmap轉換器啟用獨立的spin線程
+ costmap_converter_rate: 5 # [障礙物] Costmap轉換器的運行頻率
+ legacy_obstacle_association: False #False # [障礙物] 是否使用舊版的障礙物關聯方法
+
+# ================= Optimization =================
+
+ no_inner_iterations: 3 #4  #3 # [優化] 優化器的內循環次數
+ no_outer_iterations: 2 #16  #2 # [優化] 優化器的外循環次數
+ optimization_activate: True # [優化] 是否激活優化器
+ optimization_verbose: False # [優化] 是否打印詳細的優化過程信息 (用於調試)
+ penalty_epsilon: 0.05 # [優化] 懲罰項中的一個小數，防止分母為零
+ weight_max_vel_x: 0.1 # [優化-權重] 懲罰超速的權重
+ weight_max_vel_theta: 0.1 # [優化-權重] 懲罰超過最大角速度的權重
+ weight_acc_lim_x: 0.2 # [優化-權重] 懲罰超過最大線性加速度的權重
+ weight_acc_lim_theta: 0.1 # [優化-權重] 懲罰超過最大角加速度的權重
+ weight_kinematics_nh: 600 #900 photo 20:08 # [優化-權重] 懲罰違反非完整運動學約束的權重 (對車輛模型應設得很高)
+ weight_kinematics_forward_drive: 50 #20 #50 #100 #50 # [優化-權重] 偏好前進的權重 (值越大，越不願意後退)
+ weight_kinematics_turning_radius: 1 # [優化-權重] 懲罰違反最小轉彎半徑的權重
+ weight_optimaltime: 1 #30 # 50 #4 #10 # [優化-權重] 優化總時間的權重 (值越大，路徑越短、速度越快，但可能更激進)
+ weight_obstacle: 50 #250 # [優化-權重] 靠近障礙物的懲罰權重 (值越大，離障礙物越遠)
+ weight_dynamic_obstacle: 10 #10 # not in use yet # [優化-權重] 靠近動態障礙物的懲罰權重 (目前尚未使用)
+ selection_alternative_time_cost: False # not in use yet # [優化-權重] 選擇備選路徑時是否考慮時間成本 (目前尚未使用)
+ weight_viapoint: 10 #1 # 20 photo 20:00 #10 # [優化-權重] 偏離全局路徑上中間點(via-points)的懲罰權重 (值越大，越貼合全局路徑)
+ global_plan_viapoint_sep: 2 #1.0 #0.5 #0.2 # [優化] 全局路徑上作為via-point的點之間的最小間隔
+
+# ================= Homotopy Class Planner =================
+ enable_homotopy_class_planning: False #False # [同倫類規劃] 是否啟用同倫類規劃 (在多條可選路徑中尋找最優解，高級功能)
+ enable_multithreading: False #False # [同倫類規劃] 是否為H-Signature計算啟用多線程
+ simple_exploration: False #False # [同倫類規劃] 是否啟用簡單的探索模式
+ max_number_classes: 4 # [同倫類規劃] 最大探索的路徑類別數量
+ roadmap_graph_no_samples: 15 # [同倫類規劃] 為路徑圖生成的採樣點數量
+ roadmap_graph_area_width: 5 # [同倫類規劃] 路徑圖的區域寬度
+ h_signature_prescaler: 0.5 # [同倫類規劃] H-Signature的預縮放因子
+ h_signature_threshold: 0.1 # [同倫類規劃] H-Signature的閾值
+ obstacle_keypoint_offset: 0.1 # [同倫類規劃] 障礙物關鍵點的偏移量
+ obstacle_heading_threshold: 0.45 # [同倫類規劃] 障礙物朝向的閾值
+ visualize_hc_graph: False # [同倫類規劃] 是否可視化H-Signature圖

@@ -1,0 +1,128 @@
+<launch>
+  <!-- ===================== 基本輸入 (Topics / Frames) ===================== -->
+  <arg name="image_topic"      default="/camera/color/image_raw"/> <!-- RGB 影像 topic -->
+  <arg name="info_topic"       default="/camera/color/camera_info"/> <!-- RGB 相機內參 -->
+  <arg name="depth_topic"      default="/camera/aligned_depth_to_color/image_raw"/> <!-- 對齊 RGB 的深度影像 -->
+  <arg name="depth_info_topic" default="/camera/aligned_depth_to_color/camera_info"/> <!-- 深度相機內參 -->
+  <arg name="camera_tf"        default="camera_color_optical_frame"/> <!-- 相機座標系 TF -->
+  <arg name="object_name"      default="oilpalm"/> <!-- 目標物名稱（用於 log / debug / topic 命名） -->
+  
+  <!-- ===================== 模型與系統設定 ===================== -->
+  <arg name="mesh_file"        default="$(find ros_foundationpose)/data/oilpalm/oilpalm.obj"/> <!-- 3D mesh (用於 pose estimation) -->
+  <arg name="debug_dir"        default="$(find ros_foundationpose)/log"/> <!-- debug 輸出資料夾 -->
+  <arg name="perf_eval_enable" default="false"/> <!-- 是否啟用效能評估 -->
+  <arg name="seg_backend"      default="sam2"/> <!-- segmentation backend (bbox / yolo11-seg / sam / sam2 /fastsam) -->
+  
+  <!-- ===================== YOLO / YOLO-seg ===================== -->
+  <!-- <arg name="det_model"        default="$(find ros_foundationpose)/data/bunch_stem-seg.onnx"/>  -->
+  <!-- YOLO segmentation 模型 -->
+  <arg name="det_model"        default="$(find ros_foundationpose)/data/oilpalm_stem_new.onnx"/> 
+  <!-- YOLO detection 模型 -->
+
+  <!-- ===================== SAM / SAM2 /FastSAM ===================== -->
+  <!-- <arg name="sam_ckpt"         default="$(find ros_foundationpose)/data/sam/sam_b.pt"/>  -->
+  <!-- SAM (sam_l.pt / sam_b.pt) -->
+
+  <arg name="sam_ckpt"         default="$(find ros_foundationpose)/data/sam2/sam2_t.pt"/> 
+  <!-- SAM2 (sam2_t.pt / sam2_s.pt / sam2_b.pt / sam2_l.pt / sam2.1_t.pt / sam2.1_s.pt / sam2.1_b.pt / sam2.1_l.pt) -->
+  
+  <!-- <arg name="sam_ckpt"         default="$(find ros_foundationpose)/data/fastsam/FastSAM-s.pt"/>  -->
+  <!-- FastSAM (FastSAM-s.pt / FastSAM-x.pt) -->
+
+  <!-- ===================== 初始化策略 ===================== -->
+  <arg name="init_mode"        default="yolo"/> <!-- 初始化方式：yolo / click -->
+  <arg name="yolo_start_mode"  default="immediate"/> <!-- YOLO 啟動模式：immediate / wait -->
+
+  <!-- ===================== Detection 參數 ===================== -->
+  <arg name="init_det_patience" default="10"/> <!-- 連續穩定detection所需幀數 -->
+  <arg name="det_conf" default="0.25"/> <!-- detection confidence threshold -->
+  <arg name="det_class" default="0"/> <!-- 使用的類別 ID -->
+  <arg name="det_imgsz" default="640"/> <!-- 輸入 YOLO 的影像大小 -->
+  <arg name="det_select_mode" default="score"/> <!-- bbox 選擇策略：middle | score |nearest_depth -->
+  
+  <!-- ===================== Pose Estimation / Tracking ===================== -->
+  <arg name="est_top_k"  default="5"/> <!-- 初始化 pose top-x -->
+  <arg name="est_refine_iter"  default="5"/> <!-- 初始化 pose refine 次數 -->
+  <arg name="track_refine_iter" default="2"/> <!-- tracking 時 refine 次數 -->
+
+  <!-- ===================== Coarse Initial Pose Sampling ===================== -->
+  <arg name="coarse_min_n_views"              default="40"/> <!-- icosphere 最少視角數；40 通常會產生 42 個視角 -->
+  <arg name="coarse_inplane_step"             default="60"/> <!-- 平面內旋轉間隔；60=6 rotations，30=12 rotations -->
+  <arg name="coarse_orientation_mode"         default="inverted"/> <!-- uniform / upright / inverted -->
+  <arg name="coarse_orientation_tilt_deg"     default="80.0"/> <!-- 正放/倒放允許傾斜角度，單位 deg -->
+  <arg name="coarse_object_up_axis"           default="1"/> <!-- 0=X, 1=Y, 2=Z；目前定義綠色 Y 軸為判斷軸 -->
+  
+  <!-- ===================== ROI / IoU 控制 ===================== -->
+  <arg name="reinit_mode"      default="depth_confidence"/> <!-- reinit 模式：yolo_iou / depth_confidence -->
+  <arg name="roi_expand"       default="0.01"/> <!-- ROI 擴張比例 -->
+  <arg name="iou_stride"       default="3"/> <!-- IoU 計算的採樣間距 -->
+  <arg name="iou_thresh"       default="0.1"/> <!-- IoU 門檻（低於此值視為 tracking 失敗） -->
+  <arg name="iou_patience"     default="5"/> <!-- 容忍連續失敗次數 -->
+  <arg name="geom_mae_thresh"    default="0.1"/> <!-- depth_confidence 模式：Depth MAE 門檻，單位 m -->
+  <arg name="geom_inlier_thresh" default="0.5"/> <!-- depth_confidence 模式：Inlier Ratio 門檻 -->
+  <arg name="geom_patience"      default="5"/> <!-- depth_confidence 模式：連續失敗幀數 -->
+
+  <!-- ===================== 視覺化顯示 ===================== -->
+  <arg name="show_depth_window" default="false"/> <!-- 是否顯示深度視窗 -->
+  <arg name="show_rgb_window"   default="true"/> <!-- 是否顯示 RGB 視窗 -->
+  <arg name="depth_win_name"    default="Depth"/> <!-- 深度視窗名稱 -->
+  <arg name="rgb_win_name"      default="RGB"/> <!-- RGB 視窗名稱 -->
+  <arg name="depth_window_xy"   default="[100, 100]"/> <!-- 深度視窗位置 -->
+  <arg name="rgb_window_xy"     default="[100, 500]"/> <!-- RGB 視窗位置 -->
+  <arg name="max_depth_mm"      default="2000.0"/> <!-- 最大顯示深度（mm） -->
+  <arg name="colormap"          default="2"/> <!-- OpenCV colormap 類型 -->
+  <arg name="invert_colormap"   default="false"/> <!-- 是否反轉 colormap -->
+
+  <node pkg="ros_foundationpose" type="foundationpose_tracker.py" name="foundationpose_tracker" output="screen">
+    <param name="image_topic"      value="$(arg image_topic)"/>
+    <param name="info_topic"       value="$(arg info_topic)"/>
+    <param name="depth_topic"      value="$(arg depth_topic)"/>
+    <param name="depth_info_topic" value="$(arg depth_info_topic)"/>
+    <param name="camera_tf"        value="$(arg camera_tf)"/>
+    <param name="object_name"      value="$(arg object_name)"/>
+
+    <param name="perf_eval_enable" value="$(arg perf_eval_enable)"/>
+    <param name="seg_backend"      value="$(arg seg_backend)"/>
+    <param name="sam_ckpt"         value="$(arg sam_ckpt)"/>
+    <param name="det_model"        value="$(arg det_model)"/>
+    <param name="mesh_file"        value="$(arg mesh_file)"/>
+    <param name="debug_dir"        value="$(arg debug_dir)"/>
+
+    <param name="init_mode"        value="$(arg init_mode)"/>
+    <param name="yolo_start_mode"  value="$(arg yolo_start_mode)"/>
+    <param name="det_conf"         value="$(arg det_conf)"/>
+    <param name="det_class"        value="$(arg det_class)"/>
+    <param name="det_imgsz"        value="$(arg det_imgsz)"/>
+    <param name="det_select_mode"  value="$(arg det_select_mode)"/>
+    <param name="init_det_patience" value="$(arg init_det_patience)"/>
+
+    <param name="est_top_k"   value="$(arg est_top_k)"/>
+    <param name="est_refine_iter"   value="$(arg est_refine_iter)"/>
+    <param name="track_refine_iter" value="$(arg track_refine_iter)"/>
+
+    <param name="coarse/min_n_views"              value="$(arg coarse_min_n_views)"/>
+    <param name="coarse/inplane_step"             value="$(arg coarse_inplane_step)"/>
+    <param name="coarse/orientation_mode"         value="$(arg coarse_orientation_mode)"/>
+    <param name="coarse/orientation_tilt_deg"     value="$(arg coarse_orientation_tilt_deg)"/>
+    <param name="coarse/object_up_axis"           value="$(arg coarse_object_up_axis)"/>
+
+    <param name="reinit_mode"        value="$(arg reinit_mode)"/>
+    <param name="roi_expand"         value="$(arg roi_expand)"/>
+    <param name="iou_stride"         value="$(arg iou_stride)"/>
+    <param name="iou_thresh"         value="$(arg iou_thresh)"/>
+    <param name="iou_patience"       value="$(arg iou_patience)"/>
+    <param name="geom_mae_thresh"    value="$(arg geom_mae_thresh)"/>
+    <param name="geom_inlier_thresh" value="$(arg geom_inlier_thresh)"/>
+    <param name="geom_patience"      value="$(arg geom_patience)"/>
+
+    <param name="show_depth_window" value="$(arg show_depth_window)"/>
+    <param name="show_rgb_window"   value="$(arg show_rgb_window)"/>
+    <param name="depth_win_name"    value="$(arg depth_win_name)"/>
+    <param name="rgb_win_name"      value="$(arg rgb_win_name)"/>
+    <param name="depth_window_xy"   value="$(arg depth_window_xy)" type="yaml"/>
+    <param name="rgb_window_xy"     value="$(arg rgb_window_xy)" type="yaml"/>
+    <param name="max_depth_mm"      value="$(arg max_depth_mm)"/>
+    <param name="colormap"          value="$(arg colormap)"/>
+    <param name="invert_colormap"   value="$(arg invert_colormap)"/>
+  </node>
+</launch>

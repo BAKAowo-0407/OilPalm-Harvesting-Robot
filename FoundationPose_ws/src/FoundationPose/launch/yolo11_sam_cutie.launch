@@ -1,0 +1,67 @@
+<launch>
+  <!-- RealSense topics -->
+  <arg name="image_topic" default="/camera/color/image_raw"/>
+  <arg name="depth_topic" default="/camera/aligned_depth_to_color/image_raw"/>
+  <arg name="info_topic"  default="/camera/color/camera_info"/>
+
+  <!-- TF / output -->
+  <arg name="camera_tf" default="camera_color_optical_frame"/>
+
+  <!-- YOLO11 detect model：建議用你自己訓練的葉莖 detect .pt -->
+  <arg name="yolo_model" default="$(find ros_foundationpose)/data/bunch_stem-seg.onnx"/>
+  <arg name="yolo_conf" default="0.30"/>
+  <arg name="yolo_imgsz" default="640"/>
+  <arg name="cls_stem" default="0"/>
+
+  <!-- SAM -->
+  <arg name="sam_checkpoint" default="$(find ros_foundationpose)/data/sam_vit_h_4b8939.pth"/>
+  <arg name="sam_model_type" default="vit_h"/>
+
+  <!-- Cutie -->
+  <arg name="enable_cutie" default="true"/>
+  <arg name="cutie_config" default="$(find ros_foundationpose)/data/cutie_config.yaml"/>
+  <arg name="cutie_weights" default="$(find ros_foundationpose)/data/cutie_weights.pth"/>
+
+  <!-- ROI selection -->
+  <arg name="top_k" default="3"/>
+  <arg name="roi_pad_ratio" default="0.15"/>
+  <arg name="depth_roi_ratio" default="0.50"/>
+  <arg name="depth_min_pixels" default="20"/>
+  <arg name="depth_z_min" default="0.05"/>
+  <arg name="depth_z_max" default="4.00"/>
+
+  <!-- Re-init：每隔幾幀重新用 YOLO+SAM 校正 Cutie -->
+  <arg name="reinit_interval" default="30"/>
+
+  <node pkg="ros_foundationpose"
+        type="yolo11_sam_cutie_node.py"
+        name="yolo11_sam_cutie_node"
+        output="screen">
+
+    <param name="image_topic" value="$(arg image_topic)"/>
+    <param name="depth_topic" value="$(arg depth_topic)"/>
+    <param name="info_topic" value="$(arg info_topic)"/>
+    <param name="camera_tf" value="$(arg camera_tf)"/>
+
+    <param name="yolo_model" value="$(arg yolo_model)"/>
+    <param name="yolo_conf" value="$(arg yolo_conf)"/>
+    <param name="yolo_imgsz" value="$(arg yolo_imgsz)"/>
+    <param name="cls_stem" value="$(arg cls_stem)"/>
+
+    <param name="sam_checkpoint" value="$(arg sam_checkpoint)"/>
+    <param name="sam_model_type" value="$(arg sam_model_type)"/>
+
+    <param name="enable_cutie" value="$(arg enable_cutie)"/>
+    <param name="cutie_config" value="$(arg cutie_config)"/>
+    <param name="cutie_weights" value="$(arg cutie_weights)"/>
+
+    <param name="top_k" value="$(arg top_k)"/>
+    <param name="roi_pad_ratio" value="$(arg roi_pad_ratio)"/>
+    <param name="depth_roi_ratio" value="$(arg depth_roi_ratio)"/>
+    <param name="depth_min_pixels" value="$(arg depth_min_pixels)"/>
+    <param name="depth_z_min" value="$(arg depth_z_min)"/>
+    <param name="depth_z_max" value="$(arg depth_z_max)"/>
+
+    <param name="reinit_interval" value="$(arg reinit_interval)"/>
+  </node>
+</launch>

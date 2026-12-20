@@ -1,0 +1,57 @@
+# ROS / Catkin
+build/
+devel/
+install/
+logs/
+.catkin_tools/
+.catkin_workspace
+*.bag
+*.bag.active
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.venv/
+
+# AI Model Weights
+*.pt
+*.pth
+*.onnx
+*.engine
+*.ckpt
+*.safetensors
+*.tflite
+
+# Compressed Files
+*.zip
+*.rar
+*.7z
+*.tar
+*.tar.gz
+*.tgz
+
+# Video
+*.mp4
+*.avi
+*.mov
+*.mkv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*~
+
+# System
+.DS_Store
+Thumbs.db
+
+# Sensitive Files
+.env
+.env.*
+*.pem
+*.key
+id_rsa
+id_ed25519

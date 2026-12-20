@@ -1,0 +1,32 @@
+<launch>
+  <!-- Compare two segmentation models on the SAME YOLO-selected image/ROI. Read only. -->
+  <arg name="det_model" default="$(find ros_foundationpose)/data/oilpalm_stem_new.onnx" />
+  <arg name="seg_model" default="$(find ros_foundationpose)/data/bunch_stem-seg.pt" />
+  <!-- Empty auto-searches sam2*.pt under FoundationPose/data and FoundationPose_ws. -->
+  <arg name="sam2_model" default="" />
+  <arg name="color_topic" default="/camera/color/image_raw" />
+  <arg name="depth_topic" default="/camera/aligned_depth_to_color/image_raw" />
+  <arg name="target_class" default="0" />
+  <arg name="det_conf" default="0.25" />
+  <arg name="imgsz" default="640" />
+  <arg name="seg_imgsz" default="640" />
+  <arg name="stable_frames" default="5" />
+  <arg name="save_period" default="5.0" />
+  <arg name="roi_padding" default="0.20" />
+  <arg name="output_dir" default="$(env HOME)/seg_comparison_results" />
+  <node pkg="ros_foundationpose" type="compare_sam2_yoloseg.py" name="compare_sam2_yoloseg" output="screen">
+    <param name="det_model" value="$(arg det_model)" />
+    <param name="seg_model" value="$(arg seg_model)" />
+    <param name="sam2_model" value="$(arg sam2_model)" />
+    <param name="color_topic" value="$(arg color_topic)" />
+    <param name="depth_topic" value="$(arg depth_topic)" />
+    <param name="target_class" value="$(arg target_class)" />
+    <param name="det_conf" value="$(arg det_conf)" />
+    <param name="imgsz" value="$(arg imgsz)" />
+    <param name="seg_imgsz" value="$(arg seg_imgsz)" />
+    <param name="stable_frames" value="$(arg stable_frames)" />
+    <param name="save_period" value="$(arg save_period)" />
+    <param name="roi_padding" value="$(arg roi_padding)" />
+    <param name="output_dir" value="$(arg output_dir)" />
+  </node>
+</launch>

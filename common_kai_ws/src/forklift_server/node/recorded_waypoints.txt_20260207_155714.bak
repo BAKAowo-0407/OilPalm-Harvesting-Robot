@@ -1,0 +1,9 @@
+    <rosparam param="graph">
+    {
+    }
+    </rosparam>
+
+    <rosparam param="waypoints">
+    {
+    }
+    </rosparam>

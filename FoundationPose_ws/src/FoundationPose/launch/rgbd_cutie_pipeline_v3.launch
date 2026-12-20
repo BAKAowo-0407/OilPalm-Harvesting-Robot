@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<launch>
+  <!--V2.3 整合版配套設定；使用獨立預覽 topic 測試後再整合 PBVS。-->
+  <arg name="image_topic" default="/camera/color/image_raw" />
+  <arg name="info_topic" default="/camera/color/camera_info" />
+  <arg name="depth_topic" default="/camera/aligned_depth_to_color/image_raw" />
+  <arg name="camera_tf" default="camera_color_optical_frame" />
+  <arg name="fruit_name" default="oilpalm" />
+  <arg name="frond_name" default="frond" />
+  <arg name="cmd_vel_topic" default="/cmd_vel" />
+  <arg name="state_topic" default="/FFB_state" />
+  <arg name="det_model" default="$(find ros_foundationpose)/data/oilpalm_stem_new.onnx" />
+  <arg name="seg_model" default="$(find ros_foundationpose)/data/bunch_stem-seg.pt" />
+  <arg name="sam_ckpt" default="$(find ros_foundationpose)/data/sam/sam_b.pt" />
+  <arg name="sam2_ckpt" default="$(find ros_foundationpose)/data/sam2/sam2.1_l.pt" />
+  <arg name="fastsam_ckpt" default="$(find ros_foundationpose)/data/fastsam/FastSAM-s.pt" />
+  <arg name="cutie_path" default="/home/user/Cutie" />
+  <arg name="fruit_pipeline_mode" default="4" />
+  <arg name="frond_pipeline_mode" default="2" />
+  <arg name="yolo_start_mode" default="wait" />
+  <arg name="det_conf" default="0.25" />
+  <arg name="det_imgsz" default="640" />
+  <arg name="det_select_mode" default="nearest_depth" />
+  <arg name="cls_fruit" default="0" />
+  <arg name="cls_frond" default="1" />
+  <arg name="init_det_patience" default="15" />
+  <arg name="roi_expand" default="0.01" />
+  <arg name="show_rgb_window" default="true" />
+  <arg name="show_depth_window" default="false" />
+  <arg name="max_depth_mm" default="2000.0" />
+  <arg name="rgb_win_name" default="RGB-Cutie" />
+  <arg name="depth_win_name" default="Depth-Cutie" />
+  <arg name="colormap" default="2" />
+  <arg name="invert_colormap" default="false" />
+  <arg name="confirm_frames" default="3" />
+  <arg name="association_iou" default="0.20" />
+  <arg name="max_area_ratio" default="2.0" />
+  <arg name="max_jump_m" default="0.06" />
+  <arg name="ema_alpha" default="0.6" />
+  <arg name="score_timeout_sec" default="2.0" />
+  <arg name="sensor_timeout_sec" default="0.6" />
+  <arg name="max_rgb_depth_dt_sec" default="0.15" />
+  <arg name="max_process_sec" default="2.0" />
+  <arg name="resume_gap_sec" default="0.6" />
+  <arg name="cutie_max_internal_size" default="640" />
+  <arg name="depth_min_m" default="0.1" />
+  <arg name="depth_max_m" default="3.0" />
+  <arg name="min_valid_fraction" default="0.5" />
+  <arg name="bottom_k" default="20" />
+  <arg name="root_band_px" default="8" />
+  <arg name="max_root_spread_m" default="0.04" />
+  <arg name="monitor_det_conf" default="0.10" />
+  <arg name="yolo_every_n_frames" default="5" />
+  <arg name="near_depth_m" default="0.65" />
+  <arg name="low_score" default="0.55" />
+  <arg name="high_patience" default="3" />
+  <arg name="min_front_gap_m" default="0.01" />
+  <arg name="min_overlap_pixels" default="30" />
+  <arg name="min_front_fraction" default="0.5" />
+  <arg name="frond_confirm_checks" default="3" />
+  <arg name="middle_depth_tie_px" default="40.0" />
+  <arg name="grouping_depth_tolerance_m" default="0.02" />
+  <arg name="grouping_max_edge_spread_m" default="0.08" />
+  <arg name="grouping_min_cross_overlap" default="0.15" />
+  <arg name="grouping_max_gap_ratio" default="1.0" />
+  <arg name="grouping_min_aspect" default="0.25" />
+  <arg name="grouping_max_aspect" default="1.6" />
+  <arg name="grouping_min_area_ratio" default="0.12" />
+  <arg name="grouping_far_background_gap_m" default="0.08" />
+  <arg name="grouping_far_background_fraction" default="0.5" />
+  <arg name="grouping_min_leaf_bridge_fraction" default="0.25" />
+  <arg name="grouping_min_track_coverage" default="0.7" />
+  <arg name="policy_interior_margin_ratio" default="0.15" />
+  <arg name="display_det_conf" default="0.45" />
+  <arg name="grouping_min_depth_pixels" default="15" />
+  <arg name="grouping_min_component_pixels" default="30" />
+  <arg name="grouping_max_parts" default="3" />
+  <arg name="grouping_max_fruit_candidates" default="6" />
+  <arg name="grouping_max_frond_candidates" default="3" />
+  <arg name="grouping_confirm_checks" default="3" />
+  <arg name="policy_clear_checks" default="3" />
+  <arg name="display_show_detections" default="false" />
+  <node pkg="ros_foundationpose" type="pipeline_tracker_rgbd_cutie_v3.py" name="pipeline_tracker" output="screen" required="true">
+    <param name="image_topic" value="$(arg image_topic)" />
+    <param name="info_topic" value="$(arg info_topic)" />
+    <param name="depth_topic" value="$(arg depth_topic)" />
+    <param name="camera_tf" value="$(arg camera_tf)" />
+    <param name="fruit_name" value="$(arg fruit_name)" />
+    <param name="frond_name" value="$(arg frond_name)" />
+    <param name="postproc/frond/cmd_vel_topic" value="$(arg cmd_vel_topic)" />
+    <param name="state_topic" value="$(arg state_topic)" />
+    <param name="det_model" value="$(arg det_model)" />
+    <param name="postproc/seg_model" value="$(arg seg_model)" />
+    <param name="postproc/sam_ckpt" value="$(arg sam_ckpt)" />
+    <param name="postproc/sam2_ckpt" value="$(arg sam2_ckpt)" />
+    <param name="postproc/fastsam_ckpt" value="$(arg fastsam_ckpt)" />
+    <param name="cutie_path" value="$(arg cutie_path)" />
+    <param name="postproc/fruit/pipeline_mode" value="4" />
+    <param name="postproc/frond/pipeline_mode" value="2" />
+    <param name="yolo_start_mode" value="$(arg yolo_start_mode)" />
+    <param name="det_conf" value="$(arg det_conf)" />
+    <param name="det_imgsz" value="$(arg det_imgsz)" />
+    <param name="det_select_mode" value="$(arg det_select_mode)" />
+    <param name="classes/fruit" value="$(arg cls_fruit)" />
+    <param name="classes/frond" value="$(arg cls_frond)" />
+    <param name="init_det_patience" value="$(arg init_det_patience)" />
+    <param name="roi_expand" value="$(arg roi_expand)" />
+    <param name="show_rgb_window" value="$(arg show_rgb_window)" />
+    <param name="show_depth_window" value="$(arg show_depth_window)" />
+    <param name="max_depth_mm" value="$(arg max_depth_mm)" />
+    <param name="rgb_win_name" value="$(arg rgb_win_name)" />
+    <param name="depth_win_name" value="$(arg depth_win_name)" />
+    <param name="colormap" value="$(arg colormap)" />
+    <param name="invert_colormap" value="$(arg invert_colormap)" />
+    <param name="tracking/confirm_frames" value="$(arg confirm_frames)" />
+    <param name="tracking/association_iou" value="$(arg association_iou)" />
+    <param name="tracking/max_area_ratio" value="$(arg max_area_ratio)" />
+    <param name="tracking/max_jump_m" value="$(arg max_jump_m)" />
+    <param name="tracking/ema_alpha" value="$(arg ema_alpha)" />
+    <param name="tracking/score_timeout_sec" value="$(arg score_timeout_sec)" />
+    <param name="tracking/sensor_timeout_sec" value="$(arg sensor_timeout_sec)" />
+    <param name="tracking/max_rgb_depth_dt_sec" value="$(arg max_rgb_depth_dt_sec)" />
+    <param name="tracking/max_process_sec" value="$(arg max_process_sec)" />
+    <param name="tracking/resume_gap_sec" value="$(arg resume_gap_sec)" />
+    <param name="tracking/cutie_max_internal_size" value="$(arg cutie_max_internal_size)" />
+    <param name="depth/min_m" value="$(arg depth_min_m)" />
+    <param name="depth/max_m" value="$(arg depth_max_m)" />
+    <param name="depth/min_valid_fraction" value="$(arg min_valid_fraction)" />
+    <param name="depth/bottom_k" value="$(arg bottom_k)" />
+    <param name="depth/root_band_px" value="$(arg root_band_px)" />
+    <param name="depth/max_root_spread_m" value="$(arg max_root_spread_m)" />
+    <param name="policy/monitor_det_conf" value="$(arg monitor_det_conf)" />
+    <param name="policy/yolo_every_n_frames" value="$(arg yolo_every_n_frames)" />
+    <param name="policy/near_depth_m" value="$(arg near_depth_m)" />
+    <param name="policy/low_score" value="$(arg low_score)" />
+    <param name="policy/high_patience" value="$(arg high_patience)" />
+    <param name="policy/min_front_gap_m" value="$(arg min_front_gap_m)" />
+    <param name="policy/min_overlap_pixels" value="$(arg min_overlap_pixels)" />
+    <param name="policy/min_front_fraction" value="$(arg min_front_fraction)" />
+    <param name="policy/frond_confirm_checks" value="$(arg frond_confirm_checks)" />
+    <param name="selection/middle_depth_tie_px" value="$(arg middle_depth_tie_px)" />
+    <rosparam param="rgb_window_xy">[100, 500]</rosparam>
+    <rosparam param="depth_window_xy">[100, 100]</rosparam>
+    <param name="grouping/depth_tolerance_m" value="$(arg grouping_depth_tolerance_m)" />
+    <param name="grouping/max_edge_spread_m" value="$(arg grouping_max_edge_spread_m)" />
+    <param name="grouping/min_cross_overlap" value="$(arg grouping_min_cross_overlap)" />
+    <param name="grouping/max_gap_ratio" value="$(arg grouping_max_gap_ratio)" />
+    <param name="grouping/min_aspect" value="$(arg grouping_min_aspect)" />
+    <param name="grouping/max_aspect" value="$(arg grouping_max_aspect)" />
+    <param name="grouping/min_area_ratio" value="$(arg grouping_min_area_ratio)" />
+    <param name="grouping/far_background_gap_m" value="$(arg grouping_far_background_gap_m)" />
+    <param name="grouping/far_background_fraction" value="$(arg grouping_far_background_fraction)" />
+    <param name="grouping/min_leaf_bridge_fraction" value="$(arg grouping_min_leaf_bridge_fraction)" />
+    <param name="grouping/min_track_coverage" value="$(arg grouping_min_track_coverage)" />
+    <param name="policy/interior_margin_ratio" value="$(arg policy_interior_margin_ratio)" />
+    <param name="display/det_conf" value="$(arg display_det_conf)" />
+    <param name="grouping/min_depth_pixels" value="$(arg grouping_min_depth_pixels)" />
+    <param name="grouping/min_component_pixels" value="$(arg grouping_min_component_pixels)" />
+    <param name="grouping/max_parts" value="$(arg grouping_max_parts)" />
+    <param name="grouping/max_fruit_candidates" value="$(arg grouping_max_fruit_candidates)" />
+    <param name="grouping/max_frond_candidates" value="$(arg grouping_max_frond_candidates)" />
+    <param name="grouping/confirm_checks" value="$(arg grouping_confirm_checks)" />
+    <param name="policy/clear_checks" value="$(arg policy_clear_checks)" />
+    <param name="display/show_detections" value="$(arg display_show_detections)" />
+  </node>
+</launch>

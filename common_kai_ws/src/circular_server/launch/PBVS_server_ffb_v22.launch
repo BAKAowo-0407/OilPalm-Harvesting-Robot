@@ -1,0 +1,63 @@
+<launch>
+    <node pkg="tf" type="static_transform_publisher" name="camera_to_saw_cut_point"
+      args="0.0 0.06 0.04 0 0 0 camera_color_optical_frame saw_cut_point 10" />
+    <node pkg="circular_server" type="PBVS_server_differential_v22.py" name="PBVS_server" output="screen">
+        <param name="odom" value="/wheel_odom" />
+        <param name="pose_topic" value="/FFB_state" />
+        <param name="confidence_minimum" value="0.2" />
+        <param name="arm_status_topic" value="/circular_saw_state" />
+        <param name="arm_control_topic" value="/circular_saw_cmd" />
+        <param name="pub_name" value="/robot_pose" />
+        <param name="nearby_pose_source" value="odom" />
+        <param name="camera_base_x" type="double" value="-0.12" />
+        <param name="camera_base_y" type="double" value="-0.08" />
+        <param name="camera_base_z" type="double" value="0.91" />
+        <param name="camera_base_yaw" type="double" value="-1.57" />
+        <param name="camera_base_pitch" type="double" value="0.0" />
+        <param name="camera_base_roll" type="double" value="-1.57" />
+        <param name="saw_cut_frame" value="saw_cut_point" />
+        <param name="fruit_target_frame" value="oilpalm" />
+        <param name="frond_target_frame" value="frond" />
+        <param name="fruit_z_axis_sign" type="double" value="-1.0" />
+        <param name="frond_z_axis_sign" type="double" value="-1.0" />
+        <param name="fruit_cut_height_comp_mm" type="double" value="18.0" />
+        <param name="frond_cut_height_comp_mm" type="double" value="25.0" />
+        <param name="fruit_x_comp_mm" type="double" value="-15.0" />
+        <param name="frond_x_comp_mm" type="double" value="8.0" />
+        <param name="fruit_y_comp_mm" type="double" value="0.0" />
+        <param name="frond_y_comp_mm" type="double" value="0.0" />
+        <param name="camera_desired_dist_threshold" type="double" value="0.39" />
+        <param name="camera_horizon_alignment_threshold" type="double" value="0.01" />
+        <param name="parking_stable_time_sec" type="double" value="5.0" />
+        <param name="spin_forward_comp" type="double" value="0.01" />
+        <param name="x_cmd_invert" type="bool" value="false" />
+        <param name="z_cmd_invert" type="bool" value="false" />
+        <param name="x_visual_sign_invert" type="bool" value="false" />
+        <param name="z_visual_sign_invert" type="bool" value="false" />
+        <param name="zx_stable_time_sec" type="double" value="2.0" />
+        <param name="axis_cmd_resend_sec" type="double" value="0.3" />
+        <param name="axis_motion_tolerance_mm" type="double" value="1.0" />
+        <param name="circular_saw_min_height" value="0.0" />
+        <param name="circular_saw_max_height" value="400.0" />
+        <param name="circular_saw_min_length" value="0.0" />
+        <param name="circular_saw_max_length" value="370.0" />
+        <param name="circular_saw_min_angle" value="-90.0" />
+        <param name="circular_saw_max_angle" value="90.0" />
+        <param name="circular_saw_max_saw_speed" value="6000.0" />
+        <param name="z_tolerance_mm" value="5.0" />
+        <param name="z_step_min_mm" type="double" value="1.0" />
+        <param name="z_step_max_mm" type="double" value="5.0" />
+        <param name="z_step_gain" type="double" value="0.30" />
+        <param name="circular_saw_allow_retract" value="false" />
+        <param name="x_tolerance_mm" value="15.0" />
+        <param name="x_step_min_mm" type="double" value="1.0" />
+        <param name="x_step_max_mm" type="double" value="5.0" />
+        <param name="x_step_gain" type="double" value="0.30" />
+        <param name="visual_servo_step_max_mm" type="double" value="5.0" />
+        <param name="x_circular_saw_target" type="double" value="0.20" />
+        <param name="circular_saw_blind_extend_length" type="double" value="185.0" />
+        <param name="circular_saw_home_length" type="double" value="0.0" />
+        <param name="circular_saw_home_height" type="double" value="110.0" />
+        <!-- GUI only; defaults to pose_topic + _display_stage in server. -->
+    </node>
+</launch>

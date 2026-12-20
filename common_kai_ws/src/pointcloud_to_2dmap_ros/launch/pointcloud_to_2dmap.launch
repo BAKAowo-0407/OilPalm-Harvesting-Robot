@@ -1,0 +1,59 @@
+<!--
+<launch>
+  <node name="pointcloud_to_2dmap_node" pkg="pointcloud_to_2dmap_ros" type="pointcloud_to_2dmap_ros" output="screen">
+    <param name="resolution" value="0.05" type="double" />
+    <param name="map_width" value="1500" type="int" />
+    <param name="map_height" value="1500" type="int" />
+    <param name="min_points_in_pix" value="1" type="int" />
+    <param name="max_points_in_pix" value="2" type="int" />
+    <param name="min_height" value="0.5" type="double" />
+    <param name="max_height" value="3.0" type="double" />
+    <param name="dest_directory" value="/home/user/Maps/20230731/"/>
+    <param name="input_pcd" value="/home/user/Maps/20230731/Map0731.pcd"/>    
+    <param name="map_name" value="Map"/>
+  </node>
+</launch>
+-->
+
+<launch>
+    <!-- ===================================================================================== -->
+    <!--            ARGUMENTS: These are variables you can change from the command line        -->
+    <!-- ===================================================================================== -->
+
+    <!-- Argument for the full path to your input PCD file -->
+    <!-- The 'default' value is used if you don't provide one when you run roslaunch -->
+    <arg name="pcd_path" default="/home/haha/test.pcd" />
+
+    <!-- Argument for the directory where you want to save the generated map files -->
+    <arg name="output_dir" default="/home/haha/my_maps" />
+
+    <!-- Argument for the base name of your map files (e.g., my_map.pgm, my_map.yaml) -->
+    <arg name="map_name" default="navigation_map" />
+
+
+    <!-- ===================================================================================== -->
+    <!--            NODE: This is the actual program that will run                             -->
+    <!-- ===================================================================================== -->
+
+    <node name="pointcloud_to_2dmap_node" pkg="pointcloud_to_2dmap_ros" type="pointcloud_to_2dmap_ros" output="screen">
+        
+        <!-- === CRITICAL CHANGE: Use the arguments defined above === -->
+        <!-- The value="$(arg xxx)" syntax means "use the value of the argument named xxx" -->
+        <param name="input_pcd"      value="$(arg pcd_path)" />
+        <param name="dest_directory" value="$(arg output_dir)" />
+        <param name="map_name"       value="$(arg map_name)" />
+
+        <!-- These parameters are for the conversion algorithm. You can keep them for now. -->
+        <param name="resolution"        value="0.05"   type="double" />
+        <param name="map_width"         value="1500"   type="int" />
+        <param name="map_height"        value="1500"   type="int" />
+        <param name="min_points_in_pix" value="1"      type="int" />
+        <param name="max_points_in_pix" value="2"      type="int" />
+        
+        <!-- These are important! They filter out the ground and the ceiling. -->
+        <!-- Only points between 0.5m and 3.0m in height will be considered obstacles. -->
+        <param name="min_height"        value="0.5"    type="double" />
+        <param name="max_height"        value="3.0"    type="double" />
+
+    </node>
+</launch>
